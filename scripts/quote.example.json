@@ -1,0 +1,10 @@
+{
+  "currency": "INR",
+  "items": [
+    { "name": "25-store website rollout", "qty": 25, "unitPrice": 4000 },
+    { "name": "WhatsApp automation setup", "qty": 1, "unitPrice": 15000 }
+  ],
+  "discount": 5000,
+  "taxRate": 0.18,
+  "statedTotal": 129000
+}
