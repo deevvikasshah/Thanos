@@ -2,6 +2,11 @@ import { NextRequest, NextResponse } from "next/server";
 import { normalizeTarget, isVerified } from "@/lib/authz";
 import { scanHeaders } from "@/lib/scanner/headers";
 import { scanExposure } from "@/lib/scanner/exposure";
+import { scanCors } from "@/lib/scanner/cors";
+import { scanCookies } from "@/lib/scanner/cookies";
+import { scanTls } from "@/lib/scanner/tls";
+import { scanOpenRedirect } from "@/lib/scanner/redirect";
+import { scanAuth } from "@/lib/scanner/auth";
 import { summarize } from "@/lib/scanner/report";
 
 export const runtime = "nodejs";
@@ -22,6 +27,18 @@ export async function POST(req: NextRequest) {
     );
   }
 
-  const findings = (await Promise.all([scanHeaders(target), scanExposure(target)])).flat();
+  const routes = Array.isArray(body.routes) ? (body.routes as string[]) : [];
+  const findings = (
+    await Promise.all([
+      scanHeaders(target),
+      scanExposure(target),
+      scanCors(target),
+      scanCookies(target),
+      scanTls(target),
+      scanOpenRedirect(target),
+      scanAuth(target, routes),
+    ])
+  ).flat();
+
   return NextResponse.json({ target: target.origin, ...summarize(findings) });
 }

@@ -3,6 +3,13 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { scanHeaders } from "../lib/scanner/headers";
 import { scanExposure } from "../lib/scanner/exposure";
+import { scanCors } from "../lib/scanner/cors";
+import { scanCookies } from "../lib/scanner/cookies";
+import { scanTls } from "../lib/scanner/tls";
+import { scanOpenRedirect } from "../lib/scanner/redirect";
+import { scanAuth } from "../lib/scanner/auth";
+import { scanDeps } from "../lib/scanner/deps";
+import { scanSecrets } from "../lib/scanner/secrets";
 import { summarize } from "../lib/scanner/report";
 import type { Finding } from "../lib/scanner/types";
 
@@ -10,6 +17,8 @@ interface Config {
   authorized: boolean;
   owner: string;
   targets: string[];
+  routes?: string[];
+  codeDir?: string; // optional: local project dir for dependency + secret scan
 }
 
 async function main() {
@@ -26,8 +35,19 @@ async function main() {
   for (const t of cfg.targets) {
     const url = new URL(t);
     console.log(`🫰 Snapping ${url.origin} ...`);
-    findings.push(...(await scanHeaders(url)));
-    findings.push(...(await scanExposure(url)));
+    findings.push(
+      ...(await scanHeaders(url)),
+      ...(await scanExposure(url)),
+      ...(await scanCors(url)),
+      ...(await scanCookies(url)),
+      ...(await scanTls(url)),
+      ...(await scanOpenRedirect(url)),
+      ...(await scanAuth(url, cfg.routes ?? []))
+    );
+  }
+  if (cfg.codeDir) {
+    console.log(`🔍 Auditing code in ${cfg.codeDir} ...`);
+    findings.push(...scanDeps(cfg.codeDir), ...scanSecrets(cfg.codeDir));
   }
   const report = summarize(findings);
   writeFileSync("report.json", JSON.stringify(report, null, 2));

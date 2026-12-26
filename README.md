@@ -18,13 +18,22 @@ So Thanos can only ever scan sites **you control**. Pointed there, it runs the s
 
 ## What it checks
 
-| Pass | Finds |
-|---|---|
-| **headers** | Missing CSP, HSTS, X-Frame-Options, nosniff, Referrer-Policy; leaked Server version |
-| **exposure** | Public `.env`, `.git/config`, `config.json`, `backup.zip`, `.DS_Store` |
-| **quotation** | Quotation / EPT totals that don't add up, zero-qty or negative-price items (CLI) |
+All checks are **non-destructive** — Thanos observes and reports, it never exploits.
 
-Roadmap (needs per-target auth + config): authenticated endpoint / IDOR checks, XSS/SQLi probes against your own test DB, Supabase RLS audit, Lighthouse perf/SEO, axe accessibility, `npm audit` + committed-secret scan.
+| Pass | Finds | Where |
+|---|---|---|
+| **headers** | Missing CSP, HSTS, X-Frame-Options, nosniff, Referrer-Policy; leaked Server version | web + CLI |
+| **exposure** | Public `.env`, `.git/config`, `config.json`, `backup.zip`, `.DS_Store` | web + CLI |
+| **cors** | Wildcard-with-credentials, Origin reflection | web + CLI |
+| **cookies** | Missing `Secure` / `HttpOnly` / `SameSite` flags | web + CLI |
+| **tls** | Expired / soon-to-expire certificate, weak TLS version, no HTTPS | web + CLI |
+| **redirect** | Open redirect via common params (benign `example.com` canary) | web + CLI |
+| **auth** | Sensitive routes you list that answer `200` without a session | web + CLI |
+| **deps** | Vulnerable dependencies via `npm audit` | CLI (local) |
+| **secrets** | AWS keys, private keys, Supabase `service_role`, hardcoded API keys in source | CLI (local) |
+| **quotation** | Quotation / EPT totals that don't add up, zero-qty or negative-price items | CLI |
+
+Roadmap: Supabase RLS audit, Lighthouse perf/SEO, axe accessibility, LLM triage layer (BYO/local model) and auto-fix pull requests.
 
 ## Run locally
 
@@ -53,7 +62,7 @@ npm run quote scripts/quote.example.json
 ```
 app/            Next.js UI + /api/verify + /api/scan
 lib/authz.ts    ownership token + SSRF guard  (RULE 0)
-lib/scanner/    header, exposure, quotation, report
+lib/scanner/    headers, exposure, cors, cookies, tls, redirect, auth, deps, secrets, quotation, report
 scripts/        local CLI (scan, quote)
 skill/          /thanos Claude skill
 ```

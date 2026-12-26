@@ -3,5 +3,11 @@
   "owner": "Deev Shah",
   "targets": [
     "https://printjack.vercel.app"
-  ]
+  ],
+  "routes": [
+    "/admin",
+    "/dashboard",
+    "/api/users"
+  ],
+  "codeDir": "../my-project"
 }
