@@ -33,7 +33,7 @@ All checks are **non-destructive** — Thanos observes and reports, it never exp
 | **secrets** | AWS keys, private keys, Supabase `service_role`, hardcoded API keys in source | CLI (local) |
 | **quotation** | Quotation / EPT totals that don't add up, zero-qty or negative-price items | CLI |
 
-Roadmap: MCP-serve mode (drive Thanos from Claude Code), Supabase RLS audit, Lighthouse perf/SEO, axe accessibility, LLM triage layer (BYO/local model) and auto-fix pull requests.
+Roadmap: Supabase RLS audit, Lighthouse perf/SEO, axe accessibility, LLM triage layer (BYO/local model) and auto-fix pull requests.
 
 ## Run locally
 
@@ -64,9 +64,21 @@ app/            Next.js UI + /api/verify + /api/scan
 lib/authz.ts    ownership token + SSRF guard  (RULE 0)
 lib/scanner/    headers, exposure, cors, cookies, tls, redirect, auth, deps, secrets, quotation, cvss, report
 lib/report/     branded PDF generator (pdfkit)
+mcp/            MCP server (drive Thanos from Claude Code)
 scripts/        local CLI (scan → report.json + report.pdf, quote)
 skill/          /thanos Claude skill
 ```
+
+## Drive from Claude Code (MCP)
+
+Thanos ships an MCP server exposing `thanos_verify`, `thanos_scan`, and `thanos_quote`, so Claude Code (or any MCP client) can run audits and stream findings.
+
+```bash
+npm install
+claude mcp add thanos -e THANOS_SECRET=your-secret -- npm --prefix /ABS/PATH/TO/thanos run mcp
+```
+
+Then just ask Claude Code: *"thanos_scan my staging site."* It still enforces the ownership gate — `thanos_scan` refuses any target that hasn't served its `/thanos-verify.txt` token.
 
 ## As a Claude skill
 
