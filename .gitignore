@@ -8,5 +8,6 @@ next-env.d.ts
 .env*.local
 report.json
 report.md
+report.pdf
 # never commit your real scan config (it names your live targets)
 scripts/thanos.config.json

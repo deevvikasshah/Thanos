@@ -18,7 +18,7 @@ So Thanos can only ever scan sites **you control**. Pointed there, it runs the s
 
 ## What it checks
 
-All checks are **non-destructive** — Thanos observes and reports, it never exploits.
+All checks are **non-destructive** — Thanos observes and reports, it never exploits. Every finding is scored with an indicative **CVSS 3.1** base score + **CWE** mapping, and the CLI exports a branded **PDF report** (`report.pdf`); the web UI has a one-click **Save as PDF**.
 
 | Pass | Finds | Where |
 |---|---|---|
@@ -33,7 +33,7 @@ All checks are **non-destructive** — Thanos observes and reports, it never exp
 | **secrets** | AWS keys, private keys, Supabase `service_role`, hardcoded API keys in source | CLI (local) |
 | **quotation** | Quotation / EPT totals that don't add up, zero-qty or negative-price items | CLI |
 
-Roadmap: Supabase RLS audit, Lighthouse perf/SEO, axe accessibility, LLM triage layer (BYO/local model) and auto-fix pull requests.
+Roadmap: MCP-serve mode (drive Thanos from Claude Code), Supabase RLS audit, Lighthouse perf/SEO, axe accessibility, LLM triage layer (BYO/local model) and auto-fix pull requests.
 
 ## Run locally
 
@@ -62,8 +62,9 @@ npm run quote scripts/quote.example.json
 ```
 app/            Next.js UI + /api/verify + /api/scan
 lib/authz.ts    ownership token + SSRF guard  (RULE 0)
-lib/scanner/    headers, exposure, cors, cookies, tls, redirect, auth, deps, secrets, quotation, report
-scripts/        local CLI (scan, quote)
+lib/scanner/    headers, exposure, cors, cookies, tls, redirect, auth, deps, secrets, quotation, cvss, report
+lib/report/     branded PDF generator (pdfkit)
+scripts/        local CLI (scan → report.json + report.pdf, quote)
 skill/          /thanos Claude skill
 ```
 

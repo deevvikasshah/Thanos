@@ -11,6 +11,7 @@ import { scanAuth } from "../lib/scanner/auth";
 import { scanDeps } from "../lib/scanner/deps";
 import { scanSecrets } from "../lib/scanner/secrets";
 import { summarize } from "../lib/scanner/report";
+import { writePdf } from "../lib/report/pdf";
 import type { Finding } from "../lib/scanner/types";
 
 interface Config {
@@ -51,9 +52,13 @@ async function main() {
   }
   const report = summarize(findings);
   writeFileSync("report.json", JSON.stringify(report, null, 2));
+  await writePdf(report, "report.pdf");
   console.log(`\n${report.verdict}`);
-  for (const f of report.sorted) console.log(`  [${f.severity.toUpperCase()}] ${f.title} — ${f.fix}`);
-  console.log("\nWrote report.json");
+  for (const f of report.sorted) {
+    const score = typeof f.cvss === "number" ? ` (CVSS ${f.cvss.toFixed(1)}${f.cwe ? `, ${f.cwe}` : ""})` : "";
+    console.log(`  [${f.severity.toUpperCase()}]${score} ${f.title} — ${f.fix}`);
+  }
+  console.log("\nWrote report.json and report.pdf");
 }
 
 main().catch((e) => {

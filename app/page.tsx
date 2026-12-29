@@ -16,6 +16,9 @@ interface Finding {
   where: string;
   impact: string;
   fix: string;
+  cvss?: number;
+  cwe?: string;
+  vector?: string;
 }
 interface Report {
   target?: string;
@@ -102,26 +105,42 @@ export default function Home() {
       )}
 
       {report && (
-        <div style={{ marginTop: 24 }}>
-          <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
+        <div style={{ marginTop: 24 }} id="report">
+          <div style={{ display: "flex", gap: 10, flexWrap: "wrap", alignItems: "center" }}>
             {Object.entries(report.counts).map(([s, n]) => (
               <span key={s} style={pill(COLOR[s])}>
                 {s}: {n}
               </span>
             ))}
+            <button onClick={() => window.print()} style={{ ...btn("#7c3aed"), padding: "6px 12px", fontSize: 13 }} className="no-print">
+              ⬇ Save as PDF
+            </button>
           </div>
           <p style={{ marginTop: 14, fontStyle: "italic", color: "#c4b5fd" }}>{report.verdict}</p>
           {report.sorted.map((f, i) => (
             <div key={i} style={{ ...findingCard, borderLeft: `4px solid ${COLOR[f.severity]}` }}>
-              <div style={{ color: COLOR[f.severity], fontWeight: 700, fontSize: 12, textTransform: "uppercase", letterSpacing: 1 }}>
-                {f.severity}
+              <div style={{ display: "flex", gap: 8, alignItems: "baseline", flexWrap: "wrap" }}>
+                <span style={{ color: COLOR[f.severity], fontWeight: 700, fontSize: 12, textTransform: "uppercase", letterSpacing: 1 }}>
+                  {f.severity}
+                </span>
+                {typeof f.cvss === "number" && f.cvss > 0 && (
+                  <span style={{ fontSize: 12, color: "#c4b5fd" }}>CVSS {f.cvss.toFixed(1)}</span>
+                )}
+                {f.cwe && <span style={{ fontSize: 12, color: "#9ca3af" }}>{f.cwe}</span>}
               </div>
               <div style={{ fontWeight: 600, margin: "2px 0" }}>{f.title}</div>
               <div style={{ fontSize: 13, color: "#a78bfa", wordBreak: "break-all" }}>{f.where}</div>
               <div style={{ fontSize: 13, marginTop: 6 }}><b>Impact:</b> {f.impact}</div>
               <div style={{ fontSize: 13, marginTop: 2 }}><b>Fix:</b> {f.fix}</div>
+              {f.vector && <div style={{ fontSize: 11, color: "#6b7280", marginTop: 4 }}>{f.vector}</div>}
             </div>
           ))}
+          <style>{`@media print {
+            body { background: #fff !important; color: #000 !important; }
+            .no-print { display: none !important; }
+            main > *:not(#report), footer { display: none; }
+            #report * { color: #000 !important; }
+          }`}</style>
         </div>
       )}
 
