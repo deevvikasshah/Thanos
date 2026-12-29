@@ -33,7 +33,7 @@ All checks are **non-destructive** — Thanos observes and reports, it never exp
 | **secrets** | AWS keys, private keys, Supabase `service_role`, hardcoded API keys in source | CLI (local) |
 | **quotation** | Quotation / EPT totals that don't add up, zero-qty or negative-price items | CLI |
 
-Roadmap: Supabase RLS audit, Lighthouse perf/SEO, axe accessibility, LLM triage layer (BYO/local model) and auto-fix pull requests.
+Roadmap: Supabase RLS audit, Lighthouse perf/SEO, axe accessibility.
 
 ## Run locally
 
@@ -64,10 +64,23 @@ app/            Next.js UI + /api/verify + /api/scan
 lib/authz.ts    ownership token + SSRF guard  (RULE 0)
 lib/scanner/    headers, exposure, cors, cookies, tls, redirect, auth, deps, secrets, quotation, cvss, report
 lib/report/     branded PDF generator (pdfkit)
+lib/triage/     LLM remediation (Anthropic / OpenAI / Ollama, graceful fallback)
 mcp/            MCP server (drive Thanos from Claude Code)
-scripts/        local CLI (scan → report.json + report.pdf, quote)
+scripts/        local CLI (scan, quote, triage, pr)
 skill/          /thanos Claude skill
 ```
+
+## Triage + fix PR
+
+Turn a scan into a prioritized remediation plan, and optionally open a draft PR on your own repo:
+
+```bash
+npm run scan scripts/thanos.config.json
+THANOS_LLM_PROVIDER=anthropic ANTHROPIC_API_KEY=sk-... npm run triage   # → remediation.md
+npm run pr                                                               # draft PR (needs gh)
+```
+
+The triage layer is **bring-your-own-model** — Anthropic, OpenAI, or a local **Ollama** (`OLLAMA_HOST=...`). No provider set? It still writes a deterministic plan. `npm run pr` writes the plan, applies only provably-safe hardening (e.g. ensuring `.env` is git-ignored), and opens a **draft** PR for review — Thanos never auto-rewrites your code.
 
 ## Drive from Claude Code (MCP)
 

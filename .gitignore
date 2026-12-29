@@ -9,5 +9,6 @@ next-env.d.ts
 report.json
 report.md
 report.pdf
+remediation.md
 # never commit your real scan config (it names your live targets)
 scripts/thanos.config.json

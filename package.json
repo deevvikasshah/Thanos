@@ -10,7 +10,9 @@
     "typecheck": "tsc --noEmit",
     "scan": "tsx scripts/scan.ts",
     "quote": "tsx scripts/quote.ts",
-    "mcp": "tsx mcp/server.ts"
+    "mcp": "tsx mcp/server.ts",
+    "triage": "tsx scripts/triage.ts",
+    "pr": "tsx scripts/pr.ts"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.32.3",
